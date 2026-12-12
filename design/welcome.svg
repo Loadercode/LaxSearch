@@ -1,0 +1,8 @@
+<svg width="164" height="314" viewBox="0 0 164 314" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<rect width="164" height="314" fill="#0a1f30"/>
+<image x="-247" y="0" width="529" height="314" xlink:href="alpine.svg" preserveAspectRatio="xMidYMid slice"/>
+<rect width="164" height="314" fill="#001225" opacity=".17"/>
+<image x="54" y="46" width="56" height="56" xlink:href="../ui/mark.svg"/>
+<text x="82" y="125" text-anchor="middle" font-family="DejaVu Sans" font-size="18" letter-spacing="-.9" font-weight="700" fill="white">Lax<tspan font-weight="400">Search</tspan></text>
+<text x="82" y="295" text-anchor="middle" font-family="DejaVu Sans" font-size="7" letter-spacing="1.2" fill="#ffda9d">WINDOWS   /   0.2</text>
+</svg>

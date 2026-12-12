@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "LaxSearch · Чтение",
+  "version": "1.0.0",
+  "description": "Увеличивает межстрочный интервал статей в Википедии. Не выполняет сетевых запросов.",
+  "content_scripts": [
+    {
+      "matches": ["https://*.wikipedia.org/wiki/*"],
+      "css": ["reading.css"]
+    }
+  ]
+}

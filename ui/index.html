@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LaxSearch</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="mark.svg">
+<script defer src="app.js"></script>
+<script defer src="library.js"></script>
+</head>
+<body>
+<header id="top">
+  <div class="tabs">
+    <img src="mark.svg" alt="LaxSearch" class="brand">
+    <div id="tabs" role="tablist" aria-label="Вкладки"></div>
+    <button id="new" data-i="plus" title="Новая вкладка (Ctrl+T)"></button>
+    <div class="spacer"></div>
+    <button id="recent" data-i="restore" title="Открыть закрытую вкладку (Ctrl+Shift+T)" disabled></button>
+    <button class="pill" id="net" title="Подключение"><i data-i="shield"></i><span id="netLabel">HTTPS</span></button>
+  </div>
+  <nav aria-label="Навигация">
+    <button id="back" data-i="back" title="Назад (Alt+←)" disabled></button>
+    <button id="forward" data-i="forward" title="Вперёд (Alt+→)" disabled></button>
+    <button id="reload" data-i="reload" title="Обновить (Ctrl+R)"></button>
+    <button id="home" data-i="home" title="Главная (Alt+Home)"></button>
+    <form id="omnibox" class="address">
+      <i id="where" data-i="search"></i>
+      <input id="address" aria-label="Адресная строка" placeholder="Поиск или адрес сайта" autocomplete="off" spellcheck="false" maxlength="8192">
+      <button type="button" id="zoomLevel" title="Сбросить масштаб (Ctrl+0)" hidden>100%</button>
+      <button id="pin" data-i="star" title="Добавить закладку (Ctrl+D)" type="button"></button>
+    </form>
+    <button id="allBookmarks" data-i="bookmark" title="Закладки (Ctrl+Shift+B)"></button>
+    <button id="showHistory" data-i="history" title="История (Ctrl+H)"></button>
+    <button id="showTransfers" data-i="download" title="Загрузки (Ctrl+J)"></button>
+    <button id="addons" data-i="puzzle" title="Расширения"></button>
+    <button id="options" data-i="sliders" title="Настройки"></button>
+  </nav>
+  <div id="bookmarkBar" hidden></div>
+  <div id="findBar" hidden>
+    <i data-i="search"></i><input id="findInput" aria-label="Найти на странице" placeholder="Найти на странице" maxlength="256" autocomplete="off">
+    <small id="findCount" aria-live="polite"></small><button id="case" aria-pressed="false" title="Учитывать регистр">Аа</button>
+    <button id="findPrev" data-i="up" title="Предыдущее (Shift+Enter)"></button><button id="findNext" data-i="down" title="Следующее (Enter)"></button>
+    <button id="closeFind" data-i="x" title="Закрыть поиск (Esc)"></button>
+  </div>
+  <div id="progress" hidden></div>
+</header>
+<main id="start">
+  <div id="wall"></div>
+  <div id="shade"></div>
+  <section class="stage" aria-label="Главная">
+    <div class="time" id="time"><strong id="clock">00:00</strong><span id="date"></span></div>
+    <h1 id="wordmark" hidden><img src="mark.svg" alt="">LaxSearch</h1>
+    <form id="search">
+      <i data-i="search"></i>
+      <input id="query" placeholder="Поиск или адрес сайта" aria-label="Поиск на главной" maxlength="8192" autocomplete="off">
+      <select class="engine" id="engine" aria-label="Поисковая система">
+        <option value="ddg">DuckDuckGo</option><option value="google">Google</option><option value="yandex">Яндекс</option><option value="bing">Bing</option><option value="brave">Brave</option>
+      </select>
+      <button class="primary" data-i="arrow" title="Найти"></button>
+    </form>
+    <div id="pins" aria-label="Закреплённые сайты"></div>
+  </section>
+  <footer>
+    <button id="cycle" title="Сменить фон"><i data-i="image"></i><span id="scene"></span></button>
+    <button id="customize"><i data-i="brush"></i>Настроить</button>
+  </footer>
+</main>
+
+<dialog id="settings">
+  <div class="heading"><h2 id="paneTitle">Настройки</h2><button class="dismiss" data-i="x" title="Закрыть"></button></div>
+  <div id="sections">
+    <button data-pane="history"><i data-i="history"></i>История</button>
+    <button data-pane="bookmarks"><i data-i="bookmark"></i>Закладки</button>
+    <button data-pane="downloads"><i data-i="download"></i>Загрузки</button>
+    <hr>
+    <button data-pane="general"><i data-i="sliders"></i>Основные</button>
+    <button data-pane="look"><i data-i="brush"></i>Оформление</button>
+    <button data-pane="privacy"><i data-i="shield"></i>Приватность</button>
+    <button data-pane="network"><i data-i="globe"></i>Сеть</button>
+    <button data-pane="extensions"><i data-i="puzzle"></i>Расширения</button>
+    <button data-pane="keys"><i data-i="keyboard"></i>Сочетания клавиш</button>
+    <span class="version"><img src="mark.svg" alt="">LaxSearch  ·  0.2.0</span>
+  </div>
+  <div class="panel" id="history" hidden>
+    <div class="row filters"><input type="search" id="historyQ" placeholder="Название или адрес" aria-label="Найти в истории" autocomplete="off">
+      <select aria-label="Период" id="period"><option value="0">Всё время</option><option value="hour">За час</option><option value="today">Сегодня</option><option value="7">За 7 дней</option><option value="30">За 30 дней</option></select></div>
+    <div class="row"><small id="countVisits" role="status"></small><button id="clearVisits" class="soft">Очистить историю</button></div>
+    <small id="historyOff" hidden>Запись отключена. Ранее сохранённые посещения остаются в списке.</small>
+    <div class="rows" id="visits"></div>
+    <button id="showMore" class="soft" hidden>Показать ещё</button>
+    <small>Здесь показана локальная история LaxSearch. Данные движка и сайтов можно отдельно удалить в разделе «Приватность».</small>
+  </div>
+  <div class="panel" id="bookmarks" hidden>
+    <div class="row filters"><input type="search" id="bookQ" placeholder="Найти закладку" aria-label="Найти закладку" autocomplete="off">
+      <select id="bookFolder" aria-label="Папка"></select></div>
+    <div class="row"><small id="countBooks"></small><button class="primary" id="addBookmark"><i data-i="plus"></i>Добавить</button></div>
+    <div id="books" class="rows"></div>
+  </div>
+  <div class="panel" id="downloads" hidden>
+    <div class="row"><button id="nativeDownloads" class="soft">Окно загрузок WebView2</button><button class="soft" id="clearTransfers">Очистить список</button></div>
+    <div id="transfers" class="rows"></div>
+    <small>Файлы сохраняет WebView2. Удаление записи в этом списке не удаляет файл. Кнопка WebView2 доступна, когда выбрана вкладка сайта.</small>
+  </div>
+  <div class="panel prefs" id="general" hidden>
+    <h3>Запуск и вкладки</h3>
+    <label class="pref">При открытии окна<select id="startup"><option value="home">Главная</option><option value="session">Последние вкладки</option></select></label>
+    <small>Восстановление сохраняет до 30 страниц этого окна на диске и открывает их при следующем запуске. Закрытие последней вкладки всегда возвращает на главную.</small>
+    <label class="pref">Открывать закладки в новой вкладке<input id="openNew" type="checkbox"></label>
+    <label class="pref">Показывать панель закладок<input id="bookBar" type="checkbox"></label>
+    <label class="pref">Показывать кнопку «Главная»<input id="homeButton" type="checkbox"></label>
+    <h3>Память</h3>
+    <label class="pref">Усыплять фоновые вкладки<select id="sleepSeconds"><option value="0">Никогда</option><option value="30">Через 30 секунд</option><option value="120">Через 2 минуты</option><option value="600">Через 10 минут</option><option value="1800">Через 30 минут</option></select></label>
+    <small>Приостановка сохраняет вкладку, но может задержать уведомления и фоновые задачи. Вкладки со звуком пропускаются. Если идёт загрузка, усыпление откладывается. WebView2 может отклонить запрос.</small>
+    <h3>Сайты</h3>
+    <label class="pref">Поиск по умолчанию<select id="searchProvider"></select></label>
+    <label class="pref">Масштаб страниц<select id="defaultZoom"></select></label>
+    <label class="pref">Разрешить JavaScript на сайтах<input id="scripts" type="checkbox"></label>
+    <small>Изменения JavaScript действуют после обновления страницы. Внутренний интерфейс не затрагивается.</small>
+    <div id="pageActions" class="row"><button class="soft" id="menuFind">Поиск на странице</button><button class="soft" id="menuMute">Отключить звук</button></div>
+  </div>
+  <div class="panel prefs" id="privacy" hidden>
+    <h3>Журнал браузера</h3>
+    <label class="pref">Сохранять историю LaxSearch<input id="saveHistory" type="checkbox"></label>
+    <label class="pref">Срок хранения<select id="retention"><option value="1">Один день</option><option value="7">7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option><option value="0">Без ограничения</option></select></label>
+    <label class="pref">Сохранять список загрузок<input id="saveDownloads" type="checkbox"></label>
+    <small>Отключение истории также отключает восстановление сеанса. Старые посещения и данные WebView2 не удаляются. Это не режим инкогнито.</small>
+    <h3>Защита и разрешения</h3>
+    <label class="pref">Защита от отслеживания<select id="tracking"><option value="basic">Базовая</option><option value="balanced">Сбалансированная</option><option value="strict">Строгая</option></select></label>
+    <label class="pref">Блокировать все всплывающие окна<input id="noPopups" type="checkbox"></label>
+    <label class="pref">Отклонять запросы уведомлений<input id="quiet" type="checkbox"></label>
+    <label class="pref">Отклонять доступ к геопозиции<input id="location" type="checkbox"></label>
+    <label class="pref">Отклонять запросы камеры и микрофона<input id="media" type="checkbox"></label>
+    <small>Относится к новым запросам сайтов. Управление уже выданными разрешениями не меняется.</small>
+    <h3>Данные WebView2</h3>
+    <div class="clearGrid"><button class="soft" data-clear="cache">Очистить кеш</button><button class="soft" data-clear="site">Удалить данные сайтов</button>
+      <button class="soft" data-clear="history">История движка</button><button class="soft" data-clear="downloads">Журнал загрузок движка</button></div>
+    <small>Данные сайтов включают файлы cookie. При их удалении потребуется снова войти на сайты. Локальные закладки, оформление и журналы LaxSearch сохранятся.</small>
+  </div>
+  <div class="panel" id="keys" hidden><div id="shortcuts"></div><small>Порядок вкладок меняется перетаскиванием. Правая кнопка открывает действия вкладки. Щелчок колёсиком закрывает вкладку или открывает закладку в новой.</small></div>
+  <div class="panel" id="look">
+    <div class="row"><h3>Фон главной</h3><label class="textBtn upload" tabindex="0"><i data-i="upload"></i>Выбрать фото или GIF<input id="wallFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label></div>
+    <div id="scenes"></div>
+    <div class="row line"><label for="dim">Затемнение</label><input type="range" id="dim" min="0" max="80" step="5"><output id="dimVal"></output></div>
+    <label class="pref">Размер изображения<select id="fit"><option value="cover">Заполнить</option><option value="contain">Вместить</option><option value="stretch">Растянуть</option></select></label>
+    <label class="pref">Прозрачное стекло<input id="glass" type="checkbox"></label>
+    <button type="button" id="deleteWall" class="soft" hidden>Убрать своё изображение</button>
+    <label class="pref">Расположение фона<select id="focal"><option value="center">По центру</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="left">Слева</option><option value="right">Справа</option></select></label>
+    <label class="pref">Плотность панелей<select id="density"><option value="regular">Обычная</option><option value="compact">Компактная</option><option value="large">Крупная</option></select></label>
+    <label class="pref">Форма элементов<select id="corners"><option value="round">Мягкая</option><option value="square">Прямая</option><option value="pill">Круглая</option></select></label>
+    <label class="pref">Подписи сайтов<input type="checkbox" id="captions"></label>
+    <label class="pref">Показывать плитки на главной<input type="checkbox" id="showPins"></label>
+    <h3>Цвета интерфейса</h3>
+    <div id="themes"></div>
+    <div class="colors">
+      <label>Панели <input type="color" id="base"></label>
+      <label>Акцент <input type="color" id="accent"></label>
+      <label>Текст <input type="color" id="ink"></label>
+    </div>
+    <div class="row line"><label for="clockToggle">Часы и дата</label><input id="clockToggle" type="checkbox"></div>
+    <div class="row line"><label for="iconToggle">Загружать иконки с сайтов</label><input id="iconToggle" type="checkbox"></div>
+    <small>Если включено, главная может отправлять HTTPS-запросы на закреплённые сайты за иконками. Свои иконки остаются на устройстве.</small>
+    <div class="row end"><button id="reset" class="soft">Сбросить оформление</button><button class="primary dismiss">Готово</button></div>
+  </div>
+  <div class="panel" id="network" hidden>
+    <h3>Подключение</h3>
+    <p id="activeProxy" class="note"></p>
+    <p>Ввод адреса HTTP переключается на HTTPS. LaxSearch блокирует незашифрованные переходы и перехватываемые запросы HTTP и WS. Защита не скрывает IP-адреса, объём и время обмена. DNS и имена сайтов могут быть видны провайдеру.</p>
+    <form id="proxyForm">
+      <label>Прокси для браузера<select id="proxyType"><option value="">Системные настройки Windows</option><option value="https">HTTPS (с шифрованием до прокси)</option><option value="socks5">SOCKS5 (без шифрования до прокси)</option></select></label>
+      <div class="row" id="server" hidden>
+        <label>Сервер<input id="host" autocomplete="off" maxlength="253" placeholder="proxy.example.org"></label>
+        <label>Порт<input id="port" type="number" min="1" max="65535" value="443"></label>
+      </div>
+      <small>Нужен свой сервер без логина и пароля. Сервис прокси не включён. Оператор прокси может видеть адреса назначения. Это не VPN: системные службы, DNS, WebRTC и отдельные запросы могут идти другим путём.</small>
+      <p id="proxyNote">Сохраните настройки, закройте все окна LaxSearch и запустите его заново.</p>
+      <div class="row end"><button class="primary">Сохранить</button></div>
+    </form>
+  </div>
+  <div class="panel" id="extensions" hidden>
+    <div class="row"><h3>Расширения WebView2</h3><button id="refresh" data-i="reload" title="Обновить список"></button></div>
+    <p>Выберите <b>manifest.json</b> из распакованной папки. Поддерживаются совместимые с WebView2 расширения. Установка из интернет-магазинов и всплывающие панели расширений недоступны.</p>
+    <div class="row"><button id="discover" class="primary"><i data-i="search"></i>Найти в браузерах</button><button class="soft" id="install"><i data-i="plus"></i>Из папки</button></div>
+    <small>Поиск в локальных профилях Chrome, Edge, Brave, Chromium, Vivaldi, Яндекс Браузера и Opera. Только расширения Manifest V3. Поддержка конкретных API зависит от WebView2.</small>
+    <section id="candidates" hidden>
+      <h3>Найденные расширения</h3>
+      <small>Импорт создаёт локальную копию файлов выбранного расширения без настроек, учётных записей и сессий. Автообновления нет. Подтверждайте только доверенные расширения.</small>
+      <div id="found" class="rows"></div>
+    </section>
+    <h3>Установлено в LaxSearch</h3>
+    <div id="list"></div>
+    <small>Расширения могут видеть данные сайтов. Доверяйте только знакомым источникам. Папку нельзя перемещать после установки. Для уже открытых сайтов может потребоваться обновление.</small>
+  </div>
+</dialog>
+
+<dialog id="bookmark">
+ <div class="heading"><h2 id="pinTitle">Закрепить сайт</h2><button class="dismiss" data-i="x" title="Закрыть"></button></div>
+ <form id="editPin" class="panel">
+  <label>Название<input required maxlength="100" id="pinName" autocomplete="off" placeholder="Мой сайт"></label>
+  <label>Адрес сайта<input required maxlength="2048" id="pinURL" autocomplete="off" placeholder="https://example.org"></label>
+  <label>Папка<input id="folderName" list="folders" maxlength="40" placeholder="Без папки" autocomplete="off"></label>
+  <datalist id="folders"></datalist>
+  <label class="pref">Показывать на главной<input id="onHome" type="checkbox" checked></label>
+  <div class="row" id="iconArea">
+    <div id="iconPreview"></div>
+    <div><label class="textBtn upload" tabindex="0"><i data-i="upload"></i>Своя иконка<input id="iconFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/x-icon,image/vnd.microsoft.icon" hidden></label>
+    <button type="button" id="autoIcon" class="textBtn">Взять с сайта</button></div>
+  </div>
+  <small>Иконку с сайта заменит первая буква названия, если значка нет.</small>
+  <div id="order" class="row"><span>Позиция</span><button type="button" id="earlier" data-i="back" title="Сдвинуть влево"></button><button type="button" id="later" data-i="forward" title="Сдвинуть вправо"></button></div>
+  <div class="row end"><button type="button" id="deletePin" class="danger">Удалить</button><button class="primary" id="savePin">Закрепить</button></div>
+ </form>
+</dialog>
+<dialog id="tabMenu">
+  <div class="heading"><h2 id="tabMenuTitle">Вкладка</h2><button class="dismiss" data-i="x" title="Закрыть"></button></div>
+  <div class="panel">
+    <button id="duplicateTab">Дублировать вкладку</button><button id="toggleSound">Отключить звук</button>
+    <button id="moveEarlier">Переместить влево</button><button id="moveLater">Переместить вправо</button>
+    <button id="closeOthers">Закрыть другие вкладки</button><button id="closeThis">Закрыть вкладку</button>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
